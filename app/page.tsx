@@ -12,6 +12,7 @@ import { LanguageProvider, useLanguage } from "@/components/LanguageContext";
 import { LoveNote } from "@/components/LoveNote";
 import { MusicPlayer } from "@/components/MusicPlayer";
 import { OurStory } from "@/components/OurStory";
+import { PhotoAlbum } from "@/components/PhotoAlbum";
 import { RSVP } from "@/components/RSVP";
 import { Schedule } from "@/components/Schedule";
 import { Venue } from "@/components/Venue";
@@ -24,7 +25,7 @@ function InvitationExperience() {
   return (
     <main lang={language === "my" ? "my" : "en"}>
       <style jsx global>{`
-        @import url("https://fonts.googleapis.com/css2?family=Pinyon Script', cursive&family=Pinyon+Script&display=swap");
+        @import url("https://fonts.googleapis.com/css2?family=Monsieur+La+Doulaise&family=Pinyon+Script&display=swap");
       `}</style>
 
       <BotanicalAmbience />
@@ -47,6 +48,7 @@ function InvitationExperience() {
             <WeddingGift />
             <RSVP />
             <BlessingMessage />
+            <PhotoAlbum />
             <LoveNote />
             <footer className="studio-footer">
               <div className="flex flex-col items-center justify-center gap-1">
