@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { useLanguage } from "./LanguageContext";
 
@@ -11,13 +11,14 @@ export function MusicPlayer({ active }: { active: boolean }) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const fadeRef = useRef<number | null>(null);
   const pausedByUserRef = useRef(false);
+  const hasStartedRef = useRef(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const { t } = useLanguage();
 
-  useEffect(() => {
-    if (!active || !audioRef.current) return;
+  const startMusicWithFade = useCallback(() => {
     const audio = audioRef.current;
+    if (!audio || pausedByUserRef.current) return;
 
     if (START_AT_SECONDS > 0 && audio.currentTime < START_AT_SECONDS) {
       try {
@@ -27,13 +28,17 @@ export function MusicPlayer({ active }: { active: boolean }) {
       }
     }
 
-    audio.volume = 0;
+    if (!audio.paused) return;
+
+    audio.volume = 0.2;
     void audio
       .play()
       .then(() => {
+        hasStartedRef.current = true;
         pausedByUserRef.current = false;
         setUnavailable(false);
         setIsPlaying(true);
+
         if (fadeRef.current !== null) window.clearInterval(fadeRef.current);
         fadeRef.current = window.setInterval(() => {
           if (audio.volume >= 0.92) {
@@ -41,27 +46,50 @@ export function MusicPlayer({ active }: { active: boolean }) {
             if (fadeRef.current !== null) window.clearInterval(fadeRef.current);
             fadeRef.current = null;
           } else {
-            audio.volume = Math.min(1, audio.volume + 0.08);
+            audio.volume = Math.min(1, audio.volume + 0.1);
           }
-        }, 120);
+        }, 100);
       })
       .catch(() => {
         setIsPlaying(false);
       });
+  }, []);
 
+  // Open Invitation ခလုတ် သို့မဟုတ် Video ကို နှိပ်လိုက်တာနဲ့ (First Touch/Click) သီချင်းချက်ချင်းဖွင့်မည်
+  useEffect(() => {
+    const handleFirstInteraction = () => {
+      if (!hasStartedRef.current && !pausedByUserRef.current) {
+        startMusicWithFade();
+      }
+    };
+
+    window.addEventListener("pointerdown", handleFirstInteraction, { passive: true });
+    window.addEventListener("click", handleFirstInteraction, { passive: true });
+
+    return () => {
+      window.removeEventListener("pointerdown", handleFirstInteraction);
+      window.removeEventListener("click", handleFirstInteraction);
+    };
+  }, [startMusicWithFade]);
+
+  // active ဖြစ်လာချိန်တွင် မဖွင့်ရသေးပါက ထပ်မံကြိုးစားဖွင့်မည်
+  useEffect(() => {
+    if (active && !hasStartedRef.current && !pausedByUserRef.current) {
+      startMusicWithFade();
+    }
     return () => {
       if (fadeRef.current !== null) {
         window.clearInterval(fadeRef.current);
         fadeRef.current = null;
       }
     };
-  }, [active]);
+  }, [active, startMusicWithFade]);
 
   // တခြား Tab / Page ပြောင်းသွားရင် သီချင်းပိတ်ပြီး ပြန်ဝင်လာမှ ပြန်ဖွင့်မည်
   useEffect(() => {
     const handleVisibilityChange = () => {
       const audio = audioRef.current;
-      if (!audio || !active) return;
+      if (!audio) return;
 
       if (document.hidden) {
         if (fadeRef.current !== null) {
@@ -70,16 +98,12 @@ export function MusicPlayer({ active }: { active: boolean }) {
         }
         audio.pause();
         setIsPlaying(false);
-      } else if (!pausedByUserRef.current) {
+      } else if (!pausedByUserRef.current && hasStartedRef.current) {
         audio.volume = 1;
         void audio
           .play()
-          .then(() => {
-            setIsPlaying(true);
-          })
-          .catch(() => {
-            setIsPlaying(false);
-          });
+          .then(() => setIsPlaying(true))
+          .catch(() => setIsPlaying(false));
       }
     };
 
@@ -87,7 +111,7 @@ export function MusicPlayer({ active }: { active: boolean }) {
     return () => {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [active]);
+  }, []);
 
   async function togglePlayback() {
     const audio = audioRef.current;
@@ -104,6 +128,7 @@ export function MusicPlayer({ active }: { active: boolean }) {
     }
     try {
       pausedByUserRef.current = false;
+      hasStartedRef.current = true;
       audio.volume = 1;
       await audio.play();
       setUnavailable(false);
@@ -114,14 +139,12 @@ export function MusicPlayer({ active }: { active: boolean }) {
     }
   }
 
-  // Intro Video ပြနေတုန်း ခလုတ်မပြဘဲ ဖိတ်စာစာမျက်နှာရောက်မှ ပြမည်
-  if (!active) return null;
-
   return (
     <>
+      {/* <audio> ကို အမြဲတမ်း DOM ထဲထည့်ထားမှ နှိပ်လိုက်တာနဲ့ ချက်ချင်းအသံထွက်ပါမည် */}
       <audio
         ref={audioRef}
-        src="/music.mp3?v=1"
+        src="/music.mp3?v=mm_v1"
         loop
         preload="auto"
         onLoadedMetadata={() => {
@@ -133,42 +156,46 @@ export function MusicPlayer({ active }: { active: boolean }) {
         onPause={() => setIsPlaying(false)}
         onPlay={() => setIsPlaying(true)}
       />
-      <button
-        type="button"
-        className="music-control"
-        onClick={togglePlayback}
-        aria-label={isPlaying ? "Pause wedding music" : "Play wedding music"}
-        title={
-          unavailable
-            ? t(
-                "Add your soundtrack at /public/music.mp3",
-                "တေးသီချင်းကို /public/music.mp3 တွင် ထည့်ပါ"
-              )
-            : undefined
-        }
-      >
-        {isPlaying ? (
-          <Pause size={14} />
-        ) : unavailable ? (
-          <VolumeX size={15} />
-        ) : (
-          <Play size={14} />
-        )}
-        <span>
-          {unavailable
-            ? t("ADD MUSIC", "တေးသီချင်းထည့်ရန်")
-            : t("OUR SONG", "တို့၏သီချင်း")}
-        </span>
-        {isPlaying ? (
-          <span className="music-bars">
-            <i />
-            <i />
-            <i />
+
+      {/* Intro Video ပြနေတုန်း ခလုတ်မပြဘဲ ဖိတ်စာစာမျက်နှာ (active) ရောက်မှ ခလုတ်ပြမည် */}
+      {active && (
+        <button
+          type="button"
+          className="music-control"
+          onClick={togglePlayback}
+          aria-label={isPlaying ? "Pause wedding music" : "Play wedding music"}
+          title={
+            unavailable
+              ? t(
+                  "Add your soundtrack at /public/music.mp3",
+                  "တေးသီချင်းကို /public/music.mp3 တွင် ထည့်ပါ"
+                )
+              : undefined
+          }
+        >
+          {isPlaying ? (
+            <Pause size={14} />
+          ) : unavailable ? (
+            <VolumeX size={15} />
+          ) : (
+            <Play size={14} />
+          )}
+          <span>
+            {unavailable
+              ? t("ADD MUSIC", "တေးသီချင်းထည့်ရန်")
+              : t("OUR SONG", "တို့၏သီချင်း")}
           </span>
-        ) : (
-          <Volume2 size={13} strokeWidth={1.4} />
-        )}
-      </button>
+          {isPlaying ? (
+            <span className="music-bars">
+              <i />
+              <i />
+              <i />
+            </span>
+          ) : (
+            <Volume2 size={13} strokeWidth={1.4} />
+          )}
+        </button>
+      )}
     </>
   );
 }
