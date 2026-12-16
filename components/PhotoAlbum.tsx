@@ -1,488 +1,396 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Expand, Heart, Sparkles, X } from "lucide-react";
+import {
+  Car,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  Compass,
+  Expand,
+  MapPin,
+  X,
+} from "lucide-react";
 import { useLanguage } from "./LanguageContext";
 
-interface AlbumSlide {
+interface PreweddingPhoto {
   id: number;
-  image: string;
-  caption: string;
+  src: string;
+  captionEn: string;
   captionMy: string;
-  chapter: string;
-  chapterMy: string;
-  title: string;
-  titleMy: string;
-  story: string;
-  storyMy: string;
+  tilt: number;
 }
 
-const slides: AlbumSlide[] = [
-  {
-    id: 1,
-    image: "/album-1.jpg",
-    caption: "First Golden Hour",
-    captionMy: "ပထမဆုံး ဆုံတွေ့ခြင်း",
-    chapter: "CHAPTER I · OUR MEMORIES",
-    chapterMy: "အခန်း (၁) · အမှတ်တရ ပုံရိပ်များ",
-    title: "Where It All Began",
-    titleMy: "အချစ်ခရီး အစပျိုးရာ",
-    story:
-      "Surrounded by warm evening light and quiet laughter, two paths gently became one. Every glance since that day has felt like coming home.",
-    storyMy:
-      "ညနေခင်းရဲ့ နွေးထွေးတဲ့ ရွှေရောင်အလင်းတန်းတွေကြားမှာ စတင်ဆုံတွေ့ခဲ့ကြပြီး ဘဝခရီးလမ်းတစ်ခုတည်းအဖြစ် လက်တွဲလျှောက်လှမ်းဖို့ အစပြုခဲ့ပါတယ်။",
-  },
-  {
-    id: 2,
-    image: "/album-2.jpg",
-    caption: "She said yes",
-    captionMy: "ထာဝရအတွက် ခေါင်းညိတ်ခဲ့စဉ်",
-    chapter: "CHAPTER II · THE PROPOSAL",
-    chapterMy: "အခန်း (၂) · လက်ထပ်ခွင့် တောင်းခံခြင်း",
-    title: "Will You Marry Me?",
-    titleMy: "ထာဝရ လက်တွဲခွင့်ပြုပါ",
-    story:
-      "Surrounded by flowers and soft candlelight, he asked the question he had carried in his heart for so long. Through happy tears, she said yes — and our forever began.",
-    storyMy:
-      "ပန်းရနံ့တွေနဲ့ ဖယောင်းတိုင်အလင်းရောင်တွေကြားမှာ ရင်ထဲသိမ်းဆည်းထားတဲ့ စကားတစ်ခွန်းကို ဖွင့်ဟခဲ့ပြီး ကြည်နူးမျက်ရည်တွေနဲ့အတူ ထာဝရအချစ်ခရီး စတင်ခဲ့ပါတယ်။",
-  },
-  {
-    id: 3,
-    image: "/album-3.jpg",
-    caption: "Counting Down to Forever",
-    captionMy: "မင်္ဂလာရက်မြတ်ဆီသို့",
-    chapter: "CHAPTER III · PRE-WEDDING",
-    chapterMy: "အခန်း (၃) · မင်္ဂလာအကြို အမှတ်တရ",
-    title: "Two Souls, One Heart",
-    titleMy: "နှလုံးသားနှစ်ခု တစ်ထပ်တည်း",
-    story:
-      "Capturing the quiet joy before December 20 — every frame holds a promise to cherish, support, and love each other endlessly.",
-    storyMy:
-      "ဒီဇင်ဘာ ၂၀ ရက်နေ့ မတိုင်ခင် အမှတ်တရ ဓာတ်ပုံလေးတွေထဲမှာ တစ်သက်တာ ချစ်မြတ်နိုးသွားမယ့် ကတိသစ္စာတွေ အပြည့်ရှိနေပါတယ်။",
-  },
+const LUXURY_EASE = [0.22, 1, 0.36, 1] as const;
+
+// public/prewedding-1.jpg မှ prewedding-23.jpg အထိ (၂၃ ပုံ)
+const PREWEDDING_PHOTOS: PreweddingPhoto[] = [
+  { id: 1, src: "/prewedding-1.jpg", captionEn: "Before the Forever Begins", captionMy: "ထာဝရခရီး မစတင်မီ", tilt: -2.2 },
+  { id: 2, src: "/prewedding-2.jpg", captionEn: "Golden Hour Whispers", captionMy: "ရွှေရောင်နေဝင်ချိန် အမှတ်တရ", tilt: 1.6 },
+  { id: 3, src: "/prewedding-3.jpg", captionEn: "Hand in Hand", captionMy: "လက်တွဲမဖြုတ်စတမ်း", tilt: -1.8 },
+  { id: 4, src: "/prewedding-4.jpg", captionEn: "A Quiet Promise", captionMy: "တိတ်ဆိတ်သော ကတိသစ္စာ", tilt: 2.0 },
+  { id: 5, src: "/prewedding-5.jpg", captionEn: "Written in the Stars", captionMy: "ကြယ်စင်များကြားမှ ဖူးစာ", tilt: -1.5 },
+  { id: 6, src: "/prewedding-6.jpg", captionEn: "Timeless Elegance", captionMy: "မပြောင်းလဲသော မေတ္တာ", tilt: 2.1 },
+  { id: 7, src: "/prewedding-7.jpg", captionEn: "Two Hearts, One Rhythm", captionMy: "နှလုံးသားနှစ်ခု တစ်ထပ်တည်း", tilt: -2.0 },
+  { id: 8, src: "/prewedding-8.jpg", captionEn: "Moments of Grace", captionMy: "ကြည်နူးဖွယ် အခိုက်အတန့်", tilt: 1.4 },
+  { id: 9, src: "/prewedding-9.jpg", captionEn: "Forever Starts Here", captionMy: "ထာဝရအစပြုရာ", tilt: -1.9 },
+  { id: 10, src: "/prewedding-10.jpg", captionEn: "Love in Every Glance", captionMy: "အကြည့်တိုင်းမှာ အချစ်တွေနဲ့", tilt: 1.8 },
+  { id: 11, src: "/prewedding-11.jpg", captionEn: "Side by Side", captionMy: "အမြဲတမ်း အတူတူ", tilt: -1.6 },
+  { id: 12, src: "/prewedding-12.jpg", captionEn: "Counting Down to Forever", captionMy: "မင်္ဂလာနေ့ရက်ဆီသို့", tilt: 2.2 },
+  { id: 13, src: "/prewedding-13.jpg", captionEn: "Pure Affection", captionMy: "ဖြူစင်သော မေတ္တာ", tilt: -2.1 },
+  { id: 14, src: "/prewedding-14.jpg", captionEn: "Walk With Me", captionMy: "အတူလျှောက်လှမ်းမယ့် ခရီး", tilt: 1.5 },
+  { id: 15, src: "/prewedding-15.jpg", captionEn: "Endless Smiles", captionMy: "အပြုံးများစွာနှင့် နေ့ရက်များ", tilt: -1.7 },
+  { id: 16, src: "/prewedding-16.jpg", captionEn: "Our Favorite Chapter", captionMy: "အနှစ်သက်ဆုံး ဘဝစာမျက်နှာ", tilt: 1.9 },
+  { id: 17, src: "/prewedding-17.jpg", captionEn: "Sweet Serenity", captionMy: "အေးချမ်းသာယာမှု", tilt: -2.0 },
+  { id: 18, src: "/prewedding-18.jpg", captionEn: "Together Always", captionMy: "ထာဝရ အတူတကွ", tilt: 1.7 },
+  { id: 19, src: "/prewedding-19.jpg", captionEn: "Sunlit Memories", captionMy: "နေရောင်ခြည်အောက်က အမှတ်တရ", tilt: -1.5 },
+  { id: 20, src: "/prewedding-20.jpg", captionEn: "Heart to Heart", captionMy: "နှလုံးသားချင်း နီးစပ်ရာ", tilt: 2.1 },
+  { id: 21, src: "/prewedding-21.jpg", captionEn: "A Love So True", captionMy: "စစ်မှန်သော အချစ်", tilt: -1.8 },
+  { id: 22, src: "/prewedding-22.jpg", captionEn: "Beyond the Horizon", captionMy: "မိုးကုပ်စက်ဝိုင်းဆီသို့", tilt: 1.6 },
+  { id: 23, src: "/prewedding-23.jpg", captionEn: "Sunset Over the Bridge", captionMy: "တံတားပေါ်က နေဝင်ဆည်းဆာ", tilt: -1.9 },
 ];
 
-const LUXURY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const ROW_MILESTONES = [
+  { code: "KM 01", titleEn: "FIRST DEPARTURE", titleMy: "ခရီးစဉ် အစ" },
+  { code: "KM 02", titleEn: "GOLDEN ROUTE", titleMy: "ရွှေရောင်လမ်းကြောင်း" },
+  { code: "KM 03", titleEn: "SCENIC VISTA", titleMy: "ရှုခင်းသာမှတ်တိုင်" },
+  { code: "KM 04", titleEn: "ROYAL HERITAGE", titleMy: "ကျက်သရေမင်္ဂလာ" },
+  { code: "KM 05", titleEn: "HORIZON LINE", titleMy: "မိုးကုပ်စက်ဝိုင်း" },
+  { code: "KM 06", titleEn: "COASTAL BREEZE", titleMy: "လေပြေညင်းလမ်း" },
+  { code: "KM 07", titleEn: "SUNSET HARBOR", titleMy: "နေဝင်ဆည်းဆာဆိပ်ကမ်း" },
+  { code: "KM 08", titleEn: "DESTINATION 2027", titleMy: "ထာဝရပန်းတိုင်" },
+];
+
+const INITIAL_VISIBLE_COUNT = 9; // အစပိုင်းတွင် ၃ တန်း (၉ ပုံ) ပြမည်
+
+function chunkIntoRows<T>(items: T[], size: number): T[][] {
+  const rows: T[][] = [];
+  for (let i = 0; i < items.length; i += size) {
+    rows.push(items.slice(i, i + size));
+  }
+  return rows;
+}
 
 export function PhotoAlbum() {
   const { language, t } = useLanguage();
-  const [current, setCurrent] = useState(0);
-  const [direction, setDirection] = useState(1);
-  const [shimmerKey, setShimmerKey] = useState(0);
-  const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [imgErrors, setImgErrors] = useState<Record<number, boolean>>({});
-  const touchStartXRef = useRef<number | null>(null);
-  const swipedRef = useRef(false);
+  const [hiddenIds, setHiddenIds] = useState<Record<number, boolean>>({});
+  const [showAll, setShowAll] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  const goToSlide = (nextIdx: number, dir: number) => {
-    if (nextIdx === current) return;
-    setDirection(dir);
-    setCurrent(nextIdx);
-    setShimmerKey((k) => k + 1);
+  const validPhotos = PREWEDDING_PHOTOS.filter((p) => !hiddenIds[p.id]);
+  const displayedPhotos = showAll
+    ? validPhotos
+    : validPhotos.slice(0, INITIAL_VISIBLE_COUNT);
+
+  const photoRows = chunkIntoRows(displayedPhotos, 3);
+
+  const handlePhotoError = (id: number) => {
+    setHiddenIds((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
   };
 
-  const prevSlide = () => {
-    const nextIdx = current === 0 ? slides.length - 1 : current - 1;
-    goToSlide(nextIdx, -1);
-  };
-
-  const nextSlide = () => {
-    const nextIdx = current === slides.length - 1 ? 0 : current + 1;
-    goToSlide(nextIdx, 1);
-  };
-
-  const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartXRef.current = e.touches[0].clientX;
-    swipedRef.current = false;
-  };
-
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartXRef.current === null) return;
-    const diffX = e.changedTouches[0].clientX - touchStartXRef.current;
-    if (Math.abs(diffX) > 40) {
-      swipedRef.current = true;
-      if (diffX < 0) nextSlide();
-      else prevSlide();
-    }
-    touchStartXRef.current = null;
-  };
-
-  const activeSlide = slides[current];
-  const formattedIndex = String(current + 1).padStart(2, "0");
-  const formattedTotal = String(slides.length).padStart(2, "0");
+  if (validPhotos.length === 0) return null;
 
   return (
     <section
       id="photo-album"
-      className="section-shell relative overflow-hidden border-t border-[#E5DCCB]/80 bg-[#FAF7F0] py-24 px-4 sm:px-6"
+      className="relative overflow-hidden bg-[#FAF6EE] px-4 pt-10 pb-28 sm:px-6 sm:pb-32"
     >
-      <div className="mx-auto max-w-6xl">
-        {/* Top Editorial Header */}
-        <div className="mb-12 flex flex-wrap items-end justify-between gap-4 border-b border-[#DFD4C0] pb-5">
-          <div>
-            <p className="eyebrow">
-              {t("THE WEDDING ARCHIVE", "မင်္ဂလာအမှတ်တရ မှတ်တမ်း")}
-            </p>
-            <h2 className="mt-1 font-serif text-2xl tracking-wide text-[#2A211C] sm:text-3xl">
-              {t("Editorial Lookbook", "အမှတ်တရ ဓာတ်ပုံပြခန်း")}
-            </h2>
-          </div>
+      {/* Subtle Ambient Champagne Radial Glow */}
+      <div
+        style={{
+          background:
+            "radial-gradient(circle at 50% 35%, rgba(198,162,90,0.14) 0%, rgba(250,246,238,0) 70%)",
+        }}
+        className="pointer-events-none absolute inset-0 z-0"
+      />
 
-          <div className="flex items-baseline gap-2 font-serif text-[#8E6E35]">
-            <span className="text-3xl font-light text-[#2A211C]">
-              {formattedIndex}
-            </span>
-            <span className="text-xs tracking-[0.2em]">/ {formattedTotal}</span>
-          </div>
-        </div>
-
-        <div className="grid items-center gap-10 md:grid-cols-12 md:gap-12">
-          {/* Left 7 Columns: Golden Light Sweep & Iris Dissolve Frame */}
-          <div className="md:col-span-7">
-            <div
-              onTouchStart={handleTouchStart}
-              onTouchEnd={handleTouchEnd}
-              onClick={() => {
-                if (!swipedRef.current && !imgErrors[activeSlide.id]) {
-                  setLightboxOpen(true);
-                }
-              }}
-              className="group relative mx-auto aspect-[4/5] w-full max-w-[500px] cursor-pointer overflow-hidden border border-[#DFD4C0] bg-[#EDE4D3] shadow-[0_24px_60px_rgba(42,33,28,0.12)] select-none"
-            >
-              {/* Soft Focus & Golden Dissolve Transition */}
-              <AnimatePresence mode="popLayout">
-                <motion.div
-                  key={activeSlide.id}
-                  initial={{
-                    opacity: 0,
-                    scale: 1.07,
-                    filter: "blur(8px) brightness(1.08)",
-                  }}
-                  animate={{
-                    opacity: 1,
-                    scale: 1,
-                    filter: "blur(0px) brightness(1)",
-                  }}
-                  exit={{
-                    opacity: 0,
-                    scale: 0.97,
-                    filter: "blur(6px)",
-                  }}
-                  transition={{
-                    duration: 0.95,
-                    ease: LUXURY_EASE,
-                  }}
-                  className="absolute inset-0 h-full w-full"
-                >
-                  {!imgErrors[activeSlide.id] ? (
-                    <img
-                      src={activeSlide.image}
-                      alt={activeSlide.caption}
-                      draggable={false}
-                      onError={() =>
-                        setImgErrors((prev) => ({
-                          ...prev,
-                          [activeSlide.id]: true,
-                        }))
-                      }
-                      className="h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.03]"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#EFE6D5] via-[#E5D7BF] to-[#D8C5A5] p-8 text-center text-[#6E6054]">
-                      <Heart
-                        size={30}
-                        strokeWidth={1.2}
-                        className="mb-3 text-[#9E7B3E]"
-                      />
-                      <p className="font-serif italic text-xl text-[#2A211C]">
-                        Min Thant &amp; May Thiri
-                      </p>
-                      <p className="mt-1.5 text-[11px] uppercase tracking-[0.18em]">
-                        Add /public/album-{activeSlide.id}.jpg
-                      </p>
-                    </div>
-                  )}
-                </motion.div>
-              </AnimatePresence>
-
-              {/* Champagne Gold Shimmer Light Sweep Across Photo on Change */}
-              {shimmerKey > 0 && (
-                <motion.div
-                  key={`shimmer-${shimmerKey}`}
-                  aria-hidden="true"
-                  initial={{
-                    x: direction > 0 ? "-120%" : "120%",
-                    opacity: 0.85,
-                  }}
-                  animate={{
-                    x: direction > 0 ? "120%" : "-120%",
-                    opacity: 0,
-                  }}
-                  transition={{
-                    duration: 1.05,
-                    ease: LUXURY_EASE,
-                  }}
-                  className="pointer-events-none absolute inset-y-0 z-20 w-2/3 -skew-x-12 bg-gradient-to-r from-transparent via-[#F6E6BA]/55 to-transparent"
-                />
+      <div className="relative z-10 mx-auto max-w-5xl">
+        {/* Section Heading */}
+        <div className="mx-auto max-w-2xl text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.8, ease: LUXURY_EASE }}
+            className="inline-flex items-center gap-2 rounded-full border border-[#C6A25A]/70 bg-[#FFFDF9] px-4 py-1 text-[10px] font-semibold uppercase tracking-[0.3em] text-[#1E3B2F] shadow-2xs"
+          >
+            <Car size={13} className="text-[#8E6E35]" />
+            <span>
+              {t(
+                "GRAND TOUR · PRE-WEDDING LOGBOOK",
+                "မင်္ဂလာအကြို ခရီးသွားမှတ်တမ်း"
               )}
+            </span>
+          </motion.div>
 
-              {/* Bottom Gradient & Handwritten Signature */}
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between bg-gradient-to-t from-[#1D1612]/75 via-[#1D1612]/25 to-transparent px-6 pt-16 pb-5 text-[#FAF7F0]">
-                <AnimatePresence mode="wait">
-                  <motion.p
-                    key={`cap-${activeSlide.id}`}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.55, ease: LUXURY_EASE }}
-                    style={{
-                      fontFamily:
-                        language === "en"
-                          ? "'Pinyon Script', 'Cormorant Garamond', cursive, serif"
-                          : "inherit",
-                    }}
-                    className={
-                      language === "en"
-                        ? "text-3xl font-normal tracking-wide text-[#FAF7F0]"
-                        : "text-xs font-medium tracking-wider text-[#FAF7F0]"
-                    }
-                  >
-                    {language === "en"
-                      ? activeSlide.caption
-                      : activeSlide.captionMy}
-                  </motion.p>
-                </AnimatePresence>
+          <motion.h2
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.9, delay: 0.1, ease: LUXURY_EASE }}
+            style={{
+              fontFamily: "'Pinyon Script', 'Monsieur La Doulaise', cursive",
+            }}
+            className="mt-3 text-5xl font-normal leading-tight text-[#1E3B2F] sm:text-6xl"
+          >
+            Before the forever begins.
+          </motion.h2>
 
-                {!imgErrors[activeSlide.id] && (
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/35 bg-black/30 text-[#FAF7F0] backdrop-blur-xs transition group-hover:border-[#D4AF37] group-hover:text-[#F3DF9B]">
-                    <Expand size={13} />
-                  </span>
-                )}
-              </div>
+          {language === "my" && (
+            <p className="font-myanmar mt-1 text-sm font-semibold text-[#5C4D3C]">
+              ထာဝရခရီးလမ်း မစတင်မီ အမှတ်တရပုံရိပ်များ
+            </p>
+          )}
 
-              {/* Inner Gold Editorial Hairline Frame */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-3 z-20 border border-[#FAF7F0]/40"
-              />
-            </div>
+          {/* Fine Gold Ornamental Divider */}
+          <motion.div
+            initial={{ scaleX: 0, opacity: 0 }}
+            whileInView={{ scaleX: 1, opacity: 1 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.9, delay: 0.2, ease: LUXURY_EASE }}
+            className="mx-auto my-5 flex max-w-[220px] items-center justify-center gap-3"
+          >
+            <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-[#C6A25A]" />
+            <Compass size={14} className="text-[#8E6E35]" />
+            <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-[#C6A25A]" />
+          </motion.div>
 
-            {/* Interactive Mini Thumbnail Strip */}
-            <div className="mx-auto mt-5 flex max-w-[500px] items-center justify-center gap-3">
-              {slides.map((s, idx) => {
-                const isSelected = current === idx;
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => goToSlide(idx, idx > current ? 1 : -1)}
-                    aria-label={`Select memory ${idx + 1}`}
-                    className={`relative h-14 w-11 overflow-hidden border transition-all duration-500 ${
-                      isSelected
-                        ? "scale-105 border-[#B8924A] ring-2 ring-[#B8924A]/35"
-                        : "border-[#DFD4C0] opacity-55 hover:opacity-90"
-                    }`}
-                  >
-                    {!imgErrors[s.id] ? (
-                      <img
-                        src={s.image}
-                        alt={s.caption}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <span className="flex h-full w-full items-center justify-center bg-[#EDE4D3] font-serif text-[10px] text-[#6E6054]">
-                        0{idx + 1}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Right 5 Columns: Masked Staggered Editorial Text */}
-          <div className="flex flex-col justify-between md:col-span-5 md:pl-2">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeSlide.id}
-                initial="hidden"
-                animate="visible"
-                exit="exit"
-                variants={{
-                  hidden: {},
-                  visible: {
-                    transition: { staggerChildren: 0.09 },
-                  },
-                  exit: {
-                    transition: { staggerChildren: 0.04, staggerDirection: -1 },
-                  },
-                }}
-                className="text-center md:text-left"
-              >
-                <div className="overflow-hidden">
-                  <motion.p
-                    variants={{
-                      hidden: { y: "100%", opacity: 0 },
-                      visible: {
-                        y: "0%",
-                        opacity: 1,
-                        transition: { duration: 0.6, ease: LUXURY_EASE },
-                      },
-                      exit: {
-                        y: "-60%",
-                        opacity: 0,
-                        transition: { duration: 0.35, ease: LUXURY_EASE },
-                      },
-                    }}
-                    className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.24em] text-[#8E6E35]"
-                  >
-                    <Sparkles size={11} />
-                    {language === "en"
-                      ? activeSlide.chapter
-                      : activeSlide.chapterMy}
-                  </motion.p>
-                </div>
-
-                <div className="overflow-hidden">
-                  <motion.h3
-                    variants={{
-                      hidden: { y: "100%", opacity: 0 },
-                      visible: {
-                        y: "0%",
-                        opacity: 1,
-                        transition: { duration: 0.7, ease: LUXURY_EASE },
-                      },
-                      exit: {
-                        y: "-50%",
-                        opacity: 0,
-                        transition: { duration: 0.35, ease: LUXURY_EASE },
-                      },
-                    }}
-                    style={{
-                      fontFamily:
-                        language === "en"
-                          ? "'Pinyon Script', 'Cormorant Garamond', cursive, serif"
-                          : "inherit",
-                    }}
-                    className={
-                      language === "en"
-                        ? "mt-4 text-5xl font-normal leading-[1.1] text-[#2A211C] sm:text-6xl"
-                        : "section-title mt-4"
-                    }
-                  >
-                    {language === "en"
-                      ? activeSlide.title
-                      : activeSlide.titleMy}
-                  </motion.h3>
-                </div>
-
-                <motion.div
-                  variants={{
-                    hidden: { scaleX: 0, opacity: 0 },
-                    visible: {
-                      scaleX: 1,
-                      opacity: 1,
-                      transition: { duration: 0.65, ease: LUXURY_EASE },
-                    },
-                    exit: { opacity: 0, transition: { duration: 0.25 } },
-                  }}
-                  style={{ originX: 0 }}
-                  className="mx-auto my-6 h-[1px] w-16 bg-[#B8924A]/60 md:mx-0"
-                />
-
-                <motion.p
-                  variants={{
-                    hidden: { y: 14, opacity: 0 },
-                    visible: {
-                      y: 0,
-                      opacity: 1,
-                      transition: { duration: 0.65, ease: LUXURY_EASE },
-                    },
-                    exit: {
-                      y: -10,
-                      opacity: 0,
-                      transition: { duration: 0.3, ease: LUXURY_EASE },
-                    },
-                  }}
-                  className={`text-sm text-[#5E5248] sm:text-[15px] ${
-                    language === "my" ? "leading-[1.95]" : "leading-[1.85]"
-                  }`}
-                >
-                  {language === "en" ? activeSlide.story : activeSlide.storyMy}
-                </motion.p>
-              </motion.div>
-            </AnimatePresence>
-
-            {/* Editorial Navigation Bar */}
-            <div className="mt-10 flex items-center justify-center gap-6 border-t border-[#E5DCCB] pt-6 md:justify-start">
-              <button
-                type="button"
-                onClick={prevSlide}
-                aria-label="Previous spread"
-                className="group inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-[#5E5248] transition hover:text-[#2A211C]"
-              >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D8CCB8] transition group-hover:border-[#2E4A3E] group-hover:bg-[#2E4A3E] group-hover:text-[#FAF7F0]">
-                  <ArrowLeft size={14} strokeWidth={1.5} />
-                </span>
-                <span>{t("Prev", "ရှေ့သို့")}</span>
-              </button>
-
-              <span className="text-[11px] uppercase tracking-[0.22em] text-[#8B7A68]">
-                {formattedIndex} — {formattedTotal}
-              </span>
-
-              <button
-                type="button"
-                onClick={nextSlide}
-                aria-label="Next spread"
-                className="group inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-[#5E5248] transition hover:text-[#2A211C]"
-              >
-                <span>{t("Next", "နောက်သို့")}</span>
-                <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D8CCB8] transition group-hover:border-[#2E4A3E] group-hover:bg-[#2E4A3E] group-hover:text-[#FAF7F0]">
-                  <ArrowRight size={14} strokeWidth={1.5} />
-                </span>
-              </button>
-            </div>
-          </div>
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.85, delay: 0.25, ease: LUXURY_EASE }}
+            className="font-serif italic text-xs leading-relaxed text-[#5C4D3C] sm:text-sm"
+          >
+            {t(
+              "Scenic stops along our journey to January 3, 2027 — pinned like travel postcards along the route.",
+              "၂၀၂၇ ခုနှစ်၊ ဇန်နဝါရီလ (၃) ရက်နေ့ မင်္ဂလာပန်းတိုင်ဆီသို့ ခရီးစဉ်တစ်လျှောက် အမှတ်တရ ပို့စကတ်များ"
+            )}
+          </motion.p>
         </div>
+
+        {/* =========================================================
+            TRANSPORTATION SCENIC ROUTE LINES + HANGING POLAROID POSTCARDS
+           ========================================================= */}
+        <div className="mt-14 space-y-16 sm:space-y-20">
+          {photoRows.map((rowPhotos, rowIndex) => {
+            const milestone =
+              ROW_MILESTONES[rowIndex % ROW_MILESTONES.length];
+
+            return (
+              <div key={rowIndex} className="relative">
+                {/* အပေါ်ပိုင်း Scenic Route Cable Line + Milestone Header */}
+                <div className="relative flex items-center justify-between px-1 sm:px-3">
+                  {/* Left Anchor Pin (Compass Emblem) */}
+                  <div className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#C6A25A] bg-[#1E3B2F] text-[#E5C675] shadow-xs">
+                    <Compass size={14} />
+                  </div>
+
+                  {/* Center Route Cable + Milestone Pill */}
+                  <div className="relative flex flex-1 items-center justify-center">
+                    {/* Curved/Taut Gold Route Line */}
+                    <div className="absolute inset-x-0 top-1/2 h-[1.5px] -translate-y-1/2 bg-gradient-to-r from-[#C6A25A] via-[#8E6E35]/70 to-[#C6A25A]" />
+                    <div
+                      style={{
+                        backgroundImage:
+                          "repeating-linear-gradient(to right, #1E3B2F 0px, #1E3B2F 6px, transparent 6px, transparent 12px)",
+                      }}
+                      className="absolute inset-x-4 top-[calc(50%+3px)] h-[1px] opacity-35"
+                    />
+
+                    {/* Route Milestone Tag */}
+                    <div className="relative z-10 inline-flex items-center gap-2 rounded-full border border-[#C6A25A]/80 bg-[#FFFDF9] px-3.5 py-1 shadow-2xs">
+                      <span className="font-mono text-[9px] font-bold tracking-widest text-[#1E3B2F]">
+                        {milestone.code}
+                      </span>
+                      <span className="h-1 w-1 rounded-full bg-[#C6A25A]" />
+                      <span className="text-[9px] font-semibold uppercase tracking-[0.22em] text-[#8E6E35]">
+                        {t(milestone.titleEn, milestone.titleMy)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Right Anchor Pin (Destination Pin) */}
+                  <div className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#C6A25A] bg-[#1E3B2F] text-[#E5C675] shadow-xs">
+                    <MapPin size={14} />
+                  </div>
+                </div>
+
+                {/* ကြိုးတန်းပေါ်တွင် ကလစ်လေးများဖြင့် ချိတ်ဆွဲထားသော Polaroid ဓာတ်ပုံ ၃ ပုံ */}
+                <div className="-mt-2.5 grid grid-cols-1 gap-7 px-3 sm:grid-cols-3 sm:gap-6 sm:px-6">
+                  {rowPhotos.map((photo, colIndex) => {
+                    const globalIndex = rowIndex * 3 + colIndex;
+
+                    return (
+                      <motion.div
+                        key={photo.id}
+                        initial={{ opacity: 0, y: 24, rotate: photo.tilt }}
+                        whileInView={{ opacity: 1, y: 0, rotate: photo.tilt }}
+                        whileHover={{
+                          y: -6,
+                          rotate: 0,
+                          scale: 1.03,
+                          transition: { duration: 0.35, ease: LUXURY_EASE },
+                        }}
+                        viewport={{ once: true, amount: 0.15 }}
+                        transition={{
+                          duration: 0.8,
+                          delay: colIndex * 0.1,
+                          ease: LUXURY_EASE,
+                        }}
+                        className="relative flex flex-col items-center"
+                      >
+                        {/* ကြိုးတန်းနှင့် ချိတ်ထားသည့် သစ်သားကလစ် (Wooden Clothespin) */}
+                        <div
+                          aria-hidden="true"
+                          className="relative z-20 flex flex-col items-center"
+                        >
+                          <div className="h-6 w-2.5 rounded-[2px] border border-[#7D5E2A] bg-gradient-to-b from-[#D7B36A] via-[#B88E3D] to-[#8E6B29] shadow-[0_3px_6px_rgba(30,24,18,0.28)]">
+                            <div className="mx-auto mt-2.5 h-[1.5px] w-full bg-[#4A3818]/60" />
+                          </div>
+                        </div>
+
+                        {/* Polaroid Photo Card */}
+                        <button
+                          type="button"
+                          onClick={() => setLightboxIndex(globalIndex)}
+                          className="group relative -mt-2 w-full max-w-[290px] rounded-[4px] border border-[#E5DCC9] bg-[#FFFFFF] p-2.5 pb-4 text-left shadow-[0_18px_42px_rgba(38,30,22,0.13)] transition-shadow hover:shadow-[0_24px_52px_rgba(30,59,47,0.18)] focus:outline-none sm:max-w-none sm:p-3 sm:pb-4.5"
+                        >
+                          <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#EFE8DA]">
+                            <img
+                              src={photo.src}
+                              alt={photo.captionEn}
+                              loading="lazy"
+                              onError={() => handlePhotoError(photo.id)}
+                              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                            />
+
+                            {/* Hover Overlay */}
+                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1E3B2F]/55 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                            <span className="pointer-events-none absolute right-2.5 bottom-2.5 flex h-7 w-7 items-center justify-center rounded-full border border-[#C6A25A]/80 bg-[#1E3B2F]/85 text-[#FAF6EE] opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                              <Expand size={12} />
+                            </span>
+                          </div>
+
+                          {/* Postcard Bottom Caption + Stop Number */}
+                          <div className="mt-3 flex items-center justify-between gap-2 px-1">
+                            <span className="truncate font-serif italic text-xs text-[#4A3F35]">
+                              {t(photo.captionEn, photo.captionMy)}
+                            </span>
+                            <span className="shrink-0 rounded-full border border-[#C6A25A]/55 bg-[#FAF6EE] px-2 py-0.5 font-mono text-[8px] font-semibold tracking-wider text-[#8E6E35]">
+                              #{String(photo.id).padStart(2, "0")}
+                            </span>
+                          </div>
+                        </button>
+                      </motion.div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* View All / Show Less Toggle Button */}
+        {validPhotos.length > INITIAL_VISIBLE_COUNT && (
+          <div className="mt-14 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setShowAll((prev) => !prev)}
+              className="inline-flex items-center gap-2 rounded-full border border-[#C6A25A] bg-[#1E3B2F] px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.26em] text-[#FAF6EE] shadow-[0_12px_28px_rgba(30,59,47,0.2)] transition hover:bg-[#152B22]"
+            >
+              {showAll ? (
+                <>
+                  {t("Show Fewer Stops", "ပုံအနည်းငယ်သာ ပြမည်")}
+                  <ChevronUp size={15} />
+                </>
+              ) : (
+                <>
+                  {t(
+                    `View All ${validPhotos.length} Journey Photos`,
+                    `ခရီးစဉ်ပုံအားလုံး (${validPhotos.length} ပုံ) ကြည့်မည်`
+                  )}
+                  <ChevronDown size={15} />
+                </>
+              )}
+            </button>
+          </div>
+        )}
+
+        <p className="mt-5 text-center text-[10px] font-medium uppercase tracking-[0.28em] text-[#8E6E35]">
+          {t("TAP ANY POSTCARD TO ENLARGE", "ပုံကြီးချဲ့ကြည့်ရန် ပုံပေါ်သို့ နှိပ်ပါ")}
+        </p>
       </div>
 
       {/* Fullscreen Lightbox Modal */}
       <AnimatePresence>
-        {lightboxOpen && (
+        {lightboxIndex !== null && validPhotos[lightboxIndex] && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.4, ease: LUXURY_EASE }}
-            onClick={() => setLightboxOpen(false)}
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
-            className="fixed inset-0 z-[95] flex items-center justify-center bg-[#1C1613]/92 p-4 backdrop-blur-sm"
+            onClick={() => setLightboxIndex(null)}
+            className="fixed inset-0 z-[90] flex items-center justify-center bg-[#1A1613]/88 p-4 backdrop-blur-sm"
           >
-            <button
-              type="button"
-              onClick={() => setLightboxOpen(false)}
-              aria-label="Close lightbox"
-              className="absolute top-5 right-5 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
+            <motion.div
+              initial={{ scale: 0.92, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.92, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-h-[90vh] max-w-4xl overflow-hidden rounded-3xl border border-[#C6A25A]/75 bg-[#FFFDF9] p-2.5 shadow-2xl sm:p-3"
             >
-              <X size={20} />
-            </button>
-
-            <AnimatePresence mode="wait">
-              <motion.img
-                key={activeSlide.id}
-                src={activeSlide.image}
-                alt={activeSlide.caption}
-                initial={{ opacity: 0, scale: 0.97, filter: "blur(4px)" }}
-                animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-                exit={{ opacity: 0, scale: 0.97, filter: "blur(4px)" }}
-                transition={{ duration: 0.5, ease: LUXURY_EASE }}
-                onClick={(e) => e.stopPropagation()}
-                className="max-h-[82vh] max-w-[90vw] object-contain shadow-2xl"
+              <img
+                src={validPhotos[lightboxIndex].src}
+                alt={validPhotos[lightboxIndex].captionEn}
+                className="max-h-[75vh] w-auto rounded-2xl object-contain"
               />
-            </AnimatePresence>
+
+              <div className="mt-3 flex items-center justify-between gap-3 px-2 pb-1 text-xs text-[#4A3F35]">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLightboxIndex(
+                      (lightboxIndex - 1 + validPhotos.length) %
+                        validPhotos.length
+                    )
+                  }
+                  className="inline-flex items-center gap-1 rounded-full border border-[#D8C7A8] px-4 py-1.5 font-medium transition hover:bg-[#FAF6EE]"
+                >
+                  <ChevronLeft size={14} />
+                  {t("Prev", "ရှေ့ပုံ")}
+                </button>
+
+                <span className="text-center font-serif italic text-xs text-[#8E6E35] sm:text-sm">
+                  {t(
+                    validPhotos[lightboxIndex].captionEn,
+                    validPhotos[lightboxIndex].captionMy
+                  )}{" "}
+                  · {lightboxIndex + 1} / {validPhotos.length}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLightboxIndex((lightboxIndex + 1) % validPhotos.length)
+                  }
+                  className="inline-flex items-center gap-1 rounded-full border border-[#D8C7A8] px-4 py-1.5 font-medium transition hover:bg-[#FAF6EE]"
+                >
+                  {t("Next", "နောက်ပုံ")}
+                  <ChevronRight size={14} />
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setLightboxIndex(null)}
+                aria-label="Close"
+                className="absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-full bg-[#1E3B2F]/90 text-[#FAF6EE] shadow transition hover:bg-[#1E3B2F]"
+              >
+                <X size={16} />
+              </button>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

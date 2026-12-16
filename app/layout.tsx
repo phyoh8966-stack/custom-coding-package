@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Min Thant Kyaw & May Thiri Maung — A Golden Hour Wedding",
+  title: "Maung Dithar Kyaw & Dr. Nay Yee Yee Htoo — Wedding Reception Invitation",
   description:
-    "With joy in their hearts, Min Thant Kyaw and May Thiri Maung invite you to celebrate their wedding in Yangon, Myanmar.",
+    "Together with their parents, Maung Dithar Kyaw and Dr. Nay Yee Yee Htoo cordially invite you to celebrate their Wedding Reception at Lotte Hotel Yangon on Sunday, January 03, 2027.",
 };
 
 export default function RootLayout({
